@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTC - Kirish</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="login-bg">
+        <!-- Фоновые эмблемы -->
+        <img src="icons/free-icon-caduceus-9494160.png" class="login-emblem login-emblem-left">
+        <img src="icons/free-icon-caduceus-9494160.png" class="login-emblem login-emblem-right">
+
+        <div class="login-card">
+            <div style="text-align:center; margin-bottom:10px">
+                <img src="icons/free-icon-caduceus-9494160.png" style="width:50px; height:50px; opacity:0.7">
+            </div>
+            <h2 class="login-title">CareTrack Clinic</h2>
+            <form id="form">
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Parol</label>
+                    <input type="password" class="form-control" id="password" required>
+                </div>
+                <div id="error" class="alert alert-danger" style="display:none"></div>
+                <button type="submit" class="btn btn-primary w-100" style="background:#1a3c50; border:none; padding:10px">Kirish</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        if (localStorage.getItem('token')) window.location.href = 'dashboard.html';
+
+        document.getElementById('form').addEventListener('submit', (e) => { e.preventDefault(); login(); });
+
+        async function login() {
+            let email = document.getElementById('email').value;
+            let password = document.getElementById('password').value;
+            let error = document.getElementById('error');
+            try {
+                let response = await fetch('http://localhost:3000/api/auth/login', {
+                    method: "POST",
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                let result = await response.json();
+                if (response.status >= 400) {
+                    error.textContent = result.message;
+                    error.style.display = 'block';
+                    return;
+                }
+                localStorage.setItem('token', result.token);
+                localStorage.setItem('user', JSON.stringify(result.user));
+                window.location.href = 'dashboard.html';
+            } catch (err) {
+                error.textContent = "Serverga ulanib bo'lmadi";
+                error.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

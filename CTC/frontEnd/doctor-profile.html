@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTC - Shifokor profili</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <button class="sidebar-toggle" id="sidebarToggle">‹</button>
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main">
+        <a href="doctors.html" style="color:#888; text-decoration:none; font-size:14px;">← Shifokorlar ro'yxati</a>
+        <div class="d-flex align-items-center gap-3 mt-3 mb-4">
+            <div class="doctor-avatar" style="width:60px;height:60px;font-size:20px" id="avatar"></div>
+            <div>
+                <h2 style="margin:0; color:#1a1a1a" id="doctorName"></h2>
+                <span style="color:#888; font-size:14px" id="doctorSpec"></span>
+            </div>
+        </div>
+        <div class="info-card">
+            <h5>Shaxsiy ma'lumot</h5>
+            <div class="info-row" id="doctorInfo"></div>
+        </div>
+        <div class="table-card">
+            <h5 style="margin-bottom:14px; font-weight:600">Bemorlar ro'yxati</h5>
+            <table class="table">
+                <thead><tr><th>Ism</th><th>Telefon</th><th>Jinsi</th><th>Amallar</th></tr></thead>
+                <tbody id="patientList"></tbody>
+            </table>
+        </div>
+    </div>
+    <script src="app.js"></script>
+    <script>
+        checkAuth(); createSidebar('doctors');
+        let doctorId = new URLSearchParams(window.location.search).get('id');
+        loadDoctor();
+
+        async function loadDoctor() {
+            let result = await apiRequest(`/doctors/${doctorId}`);
+            let d = result.data;
+
+            let initials = d.full_name.split(' ').map(w => w[0]).join('');
+            document.getElementById('avatar').textContent = initials;
+            document.getElementById('doctorName').textContent = d.full_name;
+            document.getElementById('doctorSpec').textContent = d.specialty + ' — ' + d.department;
+
+            document.getElementById('doctorInfo').innerHTML = `
+                <div class="info-field"><div class="info-label">Telefon</div><div class="info-value">${d.phone}</div></div>
+                <div class="info-field"><div class="info-label">Email</div><div class="info-value">${d.email}</div></div>
+                <div class="info-field"><div class="info-label">Mutaxassislik</div><div class="info-value">${d.specialty}</div></div>
+                <div class="info-field"><div class="info-label">Bo'lim</div><div class="info-value">${d.department}</div></div>
+            `;
+
+            document.getElementById('patientList').innerHTML = d.patients.map(p => `
+                <tr>
+                    <td><a href="patient-profile.html?id=${p.id}" style="color:#1a3c50">${p.full_name}</a></td>
+                    <td>${p.phone}</td>
+                    <td>${p.gender}</td>
+                    <td>${actionBtn('view', `location.href='patient-profile.html?id=${p.id}'`)}</td>
+                </tr>
+            `).join('') || '<tr><td colspan="4" style="text-align:center;color:#888">Bemorlar topilmadi</td></tr>';
+        }
+    </script>
+</body>
+</html>

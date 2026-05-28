@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "fullname": "Admin Bexruz",
+    "email": "admin@ctc.uz",
+    "password": "$2b$10$vH/aEjgpt34YKO.hxYt30e9T3zRtYrP7v0HADqMhYA9U0tDzc11.u",
+    "role": "admin"
+  },
+  {
+    "id": 2,
+    "fullname": "Dr. Salimov Nodir",
+    "email": "doctor@ctc.uz",
+    "password": "$2b$10$5WqLQUh9DWjIMY6WphWvTuhUALcgMufwSxwaR5SXpDa0BdXihpVCa",
+    "role": "doctor"
+  },
+  {
+    "id": 3,
+    "fullname": "Registrator Gulnora",
+    "email": "reception@ctc.uz",
+    "password": "$2b$10$EosLH4NHTJFs58w3UWbUqOQOq7J27rhU7v9WoJiV5iX5mMKgQFau.",
+    "role": "receptionist"
+  }
+]

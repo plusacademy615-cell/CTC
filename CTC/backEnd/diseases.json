@@ -1,0 +1,7 @@
+[
+  {"id":201,"icd_code":"I10","title":"Asosiy gipertenziya","description":"Yuqori qon bosimi","severity":"ortacha","date_diagnosed":"20.05.2026","patient_id":101},
+  {"id":202,"icd_code":"E11.9","title":"2-toifa diabet","description":"Insulinga bog'liq bo'lmagan qandli diabet","severity":"jiddiy","date_diagnosed":"15.04.2026","patient_id":101},
+  {"id":203,"icd_code":"J06.9","title":"O'tkir yuqori nafas yo'llari infeksiyasi","description":"Shamollash","severity":"yumshoq","date_diagnosed":"02.03.2026","patient_id":102},
+  {"id":204,"icd_code":"M54.5","title":"Bel og'rig'i","description":"Pastki bel sohasidagi og'riq","severity":"ortacha","date_diagnosed":"10.04.2026","patient_id":103},
+  {"id":205,"icd_code":"L20.9","title":"Atopik dermatit","description":"Teri yallig'lanishi","severity":"yumshoq","date_diagnosed":"05.05.2026","patient_id":104}
+]

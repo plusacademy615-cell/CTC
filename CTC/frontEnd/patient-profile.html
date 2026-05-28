@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTC - Bemor profili</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <button class="sidebar-toggle" id="sidebarToggle">‹</button>
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main">
+        <a href="patients.html" style="color:#888; text-decoration:none; font-size:14px;">← Bemorlar ro'yxati</a>
+        <div class="d-flex align-items-center gap-3 mt-3 mb-3">
+            <div class="doctor-avatar" style="width:60px;height:60px;font-size:20px;background:#d6eef8;color:#1a3c50" id="avatar"></div>
+            <div>
+                <h2 style="margin:0; color:#1a1a1a" id="patientName"></h2>
+                <span style="color:#888; font-size:14px" id="patientId"></span>
+            </div>
+            <div class="ms-auto" id="actionBtns"></div>
+        </div>
+
+        <div class="info-card">
+            <h5>Shaxsiy ma'lumot</h5>
+            <div class="info-row" id="personalInfo"></div>
+        </div>
+
+        <div class="info-card">
+            <h5>Tayinlangan shifokor</h5>
+            <div id="doctorInfo"></div>
+        </div>
+
+        <div class="table-card">
+            <div class="d-flex justify-content-between align-items-center" style="margin-bottom:14px">
+                <h5 style="margin:0; font-weight:600">Diagnoz tarixi</h5>
+                <button class="btn-add" id="addDiseaseBtn" onclick="openDiseaseModal()">+ Diagnoz qo'shish</button>
+            </div>
+            <table class="table">
+                <thead><tr><th>ICD kod</th><th>Nomi</th><th>Jiddiylik</th><th>Sana</th></tr></thead>
+                <tbody id="diseaseList"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Diagnoz modali -->
+    <div class="modal fade" id="diseaseModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Diagnoz qo'shish</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label">ICD kod</label><input type="text" class="form-control" id="icd_code" placeholder="Masalan: I10"></div>
+                    <div class="mb-3"><label class="form-label">Nomi</label><input type="text" class="form-control" id="title"></div>
+                    <div class="mb-3"><label class="form-label">Tavsif</label><input type="text" class="form-control" id="description"></div>
+                    <div class="mb-3"><label class="form-label">Jiddiylik</label><select class="form-select" id="severity"><option value="yumshoq">Yumshoq</option><option value="ortacha">Ortacha</option><option value="jiddiy">Jiddiy</option></select></div>
+                </div>
+                <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Bekor</button><button class="btn btn-primary" onclick="saveDisease()">Saqlash</button></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+    <script>
+        checkAuth(); createSidebar('patients');
+        let user = getUser();
+        let patientId = new URLSearchParams(window.location.search).get('id');
+        let modal = null;
+
+        // Registrator diagnoz qo'sha olmaydi
+        if (user.role === 'receptionist') document.getElementById('addDiseaseBtn').style.display = 'none';
+
+        loadPatient();
+
+        async function loadPatient() {
+            let result = await apiRequest(`/patients/${patientId}`);
+            let p = result.data;
+
+            let initials = p.full_name.split(' ').map(w => w[0]).join('');
+            document.getElementById('avatar').textContent = initials;
+            document.getElementById('patientName').textContent = p.full_name;
+            document.getElementById('patientId').textContent = 'Bemor ID: P' + p.id;
+
+            // Amallar tugmalari
+            let isAdmin = user.role === 'admin';
+            let canEdit = user.role === 'admin' || user.role === 'doctor';
+            document.getElementById('actionBtns').innerHTML = `
+                ${canEdit ? `<button class="btn btn-outline-secondary btn-sm" onclick="editPatient()"><img src="icons/icon-edit.png" style="width:14px"> Tahrirlash</button>` : ''}
+                ${isAdmin ? `<button class="btn btn-outline-danger btn-sm ms-2" onclick="deletePatient()"><img src="icons/icon-bin.png" style="width:14px"> O'chirish</button>` : ''}
+            `;
+
+            document.getElementById('personalInfo').innerHTML = `
+                <div class="info-field"><div class="info-label">Tug'ilgan sana</div><div class="info-value">${p.date_of_birth}</div></div>
+                <div class="info-field"><div class="info-label">Jinsi</div><div class="info-value">${p.gender}</div></div>
+                <div class="info-field"><div class="info-label">Telefon</div><div class="info-value">${p.phone}</div></div>
+                <div class="info-field"><div class="info-label">Email</div><div class="info-value">${p.email}</div></div>
+                <div class="info-field"><div class="info-label">Manzil</div><div class="info-value">${p.address}</div></div>
+            `;
+
+            if (p.doctor) {
+                let di = p.doctor.full_name.split(' ').map(w => w[0]).join('');
+                document.getElementById('doctorInfo').innerHTML = `
+                    <div class="doctor-badge">
+                        <div class="doctor-avatar">${di}</div>
+                        <div><strong>${p.doctor.full_name}</strong><br><small style="color:#888">${p.doctor.specialty}</small></div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('diseaseList').innerHTML = p.diseases.map(d => `
+                <tr><td>${d.icd_code}</td><td>${d.title}</td><td>${severityBadge(d.severity)}</td><td>${d.date_diagnosed}</td></tr>
+            `).join('') || '<tr><td colspan="4" style="text-align:center;color:#888">Diagnozlar topilmadi</td></tr>';
+        }
+
+        function openDiseaseModal() {
+            ['icd_code','title','description'].forEach(f => document.getElementById(f).value = '');
+            modal = new bootstrap.Modal(document.getElementById('diseaseModal'));
+            modal.show();
+        }
+
+        async function saveDisease() {
+            let data = { icd_code: document.getElementById('icd_code').value, title: document.getElementById('title').value, description: document.getElementById('description').value, severity: document.getElementById('severity').value, patient_id: patientId };
+            await apiRequest('/diseases', 'POST', data);
+            modal.hide(); loadPatient();
+        }
+
+        function editPatient() { alert("Tahrirlash uchun bemorlar sahifasiga o'ting"); window.location.href = 'patients.html'; }
+
+        async function deletePatient() {
+            if (confirm("Bemorni o'chirishni xohlaysizmi?")) { await apiRequest(`/patients/${patientId}`, 'DELETE'); window.location.href = 'patients.html'; }
+        }
+    </script>
+</body>
+</html>

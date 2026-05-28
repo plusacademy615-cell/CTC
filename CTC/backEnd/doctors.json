@@ -1,0 +1,6 @@
+[
+  {"id":1,"full_name":"Dr. Salimov Nodir","phone":"+998 90 123 4567","email":"salimov@ctc.uz","specialty":"Kardiologiya","department":"Kardiologiya bo'limi"},
+  {"id":2,"full_name":"Dr. Yusupova Nilufar","phone":"+998 90 234 5678","email":"yusupova@ctc.uz","specialty":"Nevrologiya","department":"Nevrologiya bo'limi"},
+  {"id":3,"full_name":"Dr. Khamidov Bobur","phone":"+998 90 345 6789","email":"khamidov@ctc.uz","specialty":"Dermatologiya","department":"Dermatologiya bo'limi"},
+  {"id":4,"full_name":"Dr. Tursunova Malika","phone":"+998 90 456 7890","email":"tursunova@ctc.uz","specialty":"Ortopediya","department":"Ortopediya bo'limi"}
+]

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTC - Profil</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <button class="sidebar-toggle" id="sidebarToggle">‹</button>
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main">
+        <a href="dashboard.html" style="color:#888; text-decoration:none; font-size:14px;">← Asosiy menu</a>
+        <div class="d-flex align-items-center gap-3 mt-3 mb-4">
+            <div class="doctor-avatar" style="width:60px;height:60px;font-size:20px" id="avatar"></div>
+            <div>
+                <h2 style="margin:0; color:#1a1a1a" id="userName"></h2>
+                <span style="color:#888; font-size:14px" id="userRole"></span>
+            </div>
+        </div>
+        <div class="info-card">
+            <h5>Shaxsiy ma'lumot</h5>
+            <div class="info-row" id="userInfo"></div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+    <script>
+        checkAuth(); createSidebar('profile');
+
+        let user = getUser();
+        let roleName = user.role === 'admin' ? 'Administrator' : user.role === 'doctor' ? 'Shifokor' : 'Registrator';
+        let initials = user.fullname.split(' ').map(w => w[0]).join('');
+
+        document.getElementById('avatar').textContent = initials;
+        document.getElementById('userName').textContent = user.fullname;
+        document.getElementById('userRole').textContent = roleName;
+
+        document.getElementById('userInfo').innerHTML = `
+            <div class="info-field"><div class="info-label">To'liq ism</div><div class="info-value">${user.fullname}</div></div>
+            <div class="info-field"><div class="info-label">Email</div><div class="info-value">${user.email}</div></div>
+            <div class="info-field"><div class="info-label">Rol</div><div class="info-value">${roleName}</div></div>
+            <div class="info-field"><div class="info-label">ID</div><div class="info-value">${user.id}</div></div>
+        `;
+    </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+[
+  {"id":101,"full_name":"Karimov Alisher","phone":"+998 90 111 2233","email":"alisher@mail.com","date_of_birth":"15.03.1990","gender":"Erkak","address":"Toshkent, Chilanzar 12-45","doctor_id":1},
+  {"id":102,"full_name":"Azimova Nodira","phone":"+998 90 222 3344","email":"nodira@mail.com","date_of_birth":"22.07.1985","gender":"Ayol","address":"Toshkent, Yunusobod 4-18","doctor_id":2},
+  {"id":103,"full_name":"Toshmatov Jasur","phone":"+998 90 333 4455","email":"jasur@mail.com","date_of_birth":"10.11.1997","gender":"Erkak","address":"Toshkent, Sergeli 7-22","doctor_id":1},
+  {"id":104,"full_name":"Rakhimova Malika","phone":"+998 90 444 5566","email":"malika@mail.com","date_of_birth":"05.01.2000","gender":"Ayol","address":"Toshkent, Mirzo Ulugbek 15-3","doctor_id":3}
+]

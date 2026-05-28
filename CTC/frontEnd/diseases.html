@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTC - Kasalliklar</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <button class="sidebar-toggle" id="sidebarToggle">‹</button>
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main">
+        <div class="top-bar">
+            <h1 class="page-title" style="margin:0">Kasalliklar</h1>
+            <div style="display:flex; gap:10px; align-items:center">
+                <div class="search-box"><img src="icons/free-icon-search-2414255.png"><input type="text" placeholder="ICD yoki nom..." id="search" oninput="filterAndShow()"></div>
+                <select class="form-select" style="width:140px; font-size:14px" id="severityFilter" onchange="filterAndShow()">
+                    <option value="">Barchasi</option>
+                    <option value="yumshoq">Yumshoq</option>
+                    <option value="ortacha">Ortacha</option>
+                    <option value="jiddiy">Jiddiy</option>
+                </select>
+                <button class="btn-add" id="addBtn" onclick="window.location='patients.html'">+ Diagnoz qo'shish</button>
+            </div>
+        </div>
+        <div class="table-card">
+            <table class="table">
+                <thead><tr><th>ICD kod</th><th>Nomi</th><th>Bemor</th><th>Jiddiylik</th><th>Sana</th><th>Amallar</th></tr></thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+            <div class="pagination-bar" id="pagination"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        checkAuth(); createSidebar('diseases');
+
+        let allDiseases = [], filtered = [], currentPage = 1;
+        const PER_PAGE = 10;
+        let user = getUser();
+
+        loadDiseases();
+
+        async function loadDiseases() {
+            let result = await apiRequest('/diseases');
+            allDiseases = result.data; filtered = allDiseases; showPage(1);
+        }
+
+        function filterAndShow() {
+            let q = document.getElementById('search').value.toLowerCase();
+            let sev = document.getElementById('severityFilter').value;
+            filtered = allDiseases.filter(d => {
+                let matchQ = d.icd_code.toLowerCase().includes(q) || d.title.toLowerCase().includes(q);
+                let matchS = sev === '' || d.severity === sev;
+                return matchQ && matchS;
+            });
+            showPage(1);
+        }
+
+        function showPage(page) {
+            if (page < 1) return;
+            let { pageItems, totalPages, currentPage: cp } = paginate(filtered, page, PER_PAGE);
+            if (page > totalPages && totalPages > 0) return;
+            currentPage = cp;
+            let isAdmin = user.role === 'admin';
+
+            document.getElementById('tableBody').innerHTML = pageItems.map(d => `
+                <tr>
+                    <td>${d.icd_code}</td>
+                    <td>${d.title}</td>
+                    <td>${d.patient_name}</td>
+                    <td>${severityBadge(d.severity)}</td>
+                    <td>${d.date_diagnosed}</td>
+                    <td>
+                        ${actionBtn('view', `location.href='patient-profile.html?id=${d.patient_id}'`)}
+                        ${isAdmin ? actionBtn('delete', `deleteDisease(${d.id})`) : ''}
+                    </td>
+                </tr>
+            `).join('');
+            renderPagination('pagination', totalPages, currentPage, 'showPage');
+        }
+
+        async function deleteDisease(id) {
+            if (confirm("Kasallikni o'chirishni xohlaysizmi?")) { await apiRequest(`/diseases/${id}`, 'DELETE'); loadDiseases(); }
+        }
+    </script>
+</body>
+</html>
